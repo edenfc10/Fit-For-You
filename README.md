@@ -2,20 +2,11 @@
 
 ## Style V2 (active development)
 
-The new site lives in [`apps/web`](apps/web) on `development/style-v2`. It uses Next.js 16, React 19, TypeScript, and Tailwind CSS. The existing site in `img/` is preserved as a migration reference. The new discovery form currently generates search ideas and outbound retailer links; it does **not** call an AI model, retrieve products, sell goods, or process payments yet.
+The new site lives in [`apps/web`](apps/web) on `development/style-v2`: a conversational stylist built with Next.js 16, React 19, TypeScript, Tailwind CSS and Supabase. Setup, checks and current status are in [its README](apps/web/README.md). The product does not sell goods or process payments; it links to searches at other retailers.
 
-To work in VS Code on macOS, open the repository root, then run:
+The first site is kept in `img/` for reference. Everything below describes that legacy site, which no longer installs as written.
 
-```bash
-cd apps/web
-nvm use  # or activate Node 24 using your preferred version manager
-npm ci
-npm run dev
-```
-
-Open http://localhost:3000. Run `npm run lint`, `npm run format:check`, `npm run typecheck`, and `npm run build` before opening a pull request. No API key, Firebase account, paid service, or hosted deployment is needed for this first stage.
-
-See [the implementation plan](docs/style-v2-implementation-plan.md) and [architecture proposal](docs/style-v2-architecture-proposal.md). Commands below describe the legacy site.
+See [the implementation plan](docs/style-v2-implementation-plan.md) and [architecture proposal](docs/style-v2-architecture-proposal.md).
 
 ---
 

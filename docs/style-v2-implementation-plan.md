@@ -1,5 +1,9 @@
 # Style V2 implementation plan
 
+> **Updated 2026-12-24.** The owner approved a new direction: a conversational stylist, Supabase (Postgres, Auth, row level security) instead of Firebase with no data migration, and sign-up before use. Work stays on `development/style-v2`. Done: design system, chat screen with sample looks, database schema, sign-up and login. Next: the AI stylist behind a provider interface, then saved looks and settings. Where the text below disagrees, this note wins.
+>
+> Launch conditions for the Gemini free tier: Google may use the content to improve its products and human reviewers may read it, users must be 18 or older, and people in the EEA, the UK and Switzerland may only be served through paid services. Supabase's free projects pause after a week without activity, and its built-in email sender only reaches project members.
+
 Status: active working plan on `development/style-v2`, 2026-12-20. Product direction confirmed by owner: style advice that leads to products on other stores. No owned inventory or in-site checkout in scope.
 
 ## Architecture decision for the first implementation

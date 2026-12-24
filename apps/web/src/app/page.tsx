@@ -18,7 +18,7 @@ export default function Home() {
     <>
       <SiteHeader>
         <Button asChild variant="outline">
-          <Link href="/chat">כניסה</Link>
+          <Link href="/login">כניסה</Link>
         </Button>
       </SiteHeader>
       <main id="main">
@@ -32,7 +32,7 @@ export default function Home() {
               בחנויות.
             </p>
             <Button asChild size="lg" className="mt-8">
-              <Link href="/chat">פתיחת חשבון חינם</Link>
+              <Link href="/signup">פתיחת חשבון חינם</Link>
             </Button>
           </div>
           <ExampleLooks />
