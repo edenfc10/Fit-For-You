@@ -1,96 +1,97 @@
 import Link from "next/link";
+import { ExampleLooks } from "@/components/look/example-looks";
+import { LookFigure } from "@/components/look/look-figure";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { BEACH_WEDDING, TECH_INTERVIEW } from "@/lib/look/demo";
+import { retailerLinks } from "@/lib/look/retailers";
+import type { Piece } from "@/lib/look/schema";
+
+const SWAPPED_PIECES: Piece[] = TECH_INTERVIEW.pieces.map((piece) =>
+  piece.slot === "outer"
+    ? { ...piece, garment: "cardigan", name: "קרדיגן", colorName: "חרדל", colorHex: "#D9A53A" }
+    : piece,
+);
 
 export default function Home() {
   return (
-    <main id="main">
-      <section className="hero shell">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="eyebrow-line" /> פחות לחפש. יותר למצוא את עצמך.
-          </p>
-          <h1>
-            הסטייל שלך
-            <br />
-            <em>מתחיל כאן.</em>
-          </h1>
-          <p className="hero-description">
-            לא צריך להכיר את כל החנויות כדי למצוא משהו שמתאים לך. ספרו לנו לאן יוצאים ומה אתם
-            אוהבים, וקבלו כיוון ברור לפריטים שאפשר לחפש אצל חנויות אחרות.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-primary" href="/discover">
-              נתחיל לגלות <span aria-hidden="true">←</span>
-            </Link>
-            <a className="text-link" href="#how-it-works">
-              איך זה עובד?
-            </a>
+    <>
+      <SiteHeader>
+        <Button asChild variant="outline">
+          <Link href="/chat">כניסה</Link>
+        </Button>
+      </SiteHeader>
+      <main id="main">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-20 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-14 md:pb-28">
+          <div>
+            <h1 className="font-display text-7xl leading-[0.9] text-balance md:text-9xl">
+              כתבו לאן הולכים. נראה לכם מה ללבוש.
+            </h1>
+            <p className="mt-6 max-w-[46ch] text-xl text-ink-soft">
+              סטייליסט אישי שמרכיב לוק מלא מהמילים שלכם, מסביר כל בחירה ומוביל לחיפוש הפריטים
+              בחנויות.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/chat">פתיחת חשבון חינם</Link>
+            </Button>
           </div>
-          <p className="small-note">ללא חשבון · ללא תשלום · קישורים לחנויות חיצוניות</p>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-back" />
-          <div className="art-card art-card-top">
-            <span>01 / THE MOOD</span>
-            <strong>
-              מה מרגיש
-              <br />
-              בדיוק אני?
-            </strong>
+          <ExampleLooks />
+        </section>
+
+        <section className="bg-mirror">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-2 md:gap-14">
+            <div className="grid min-w-0 grid-cols-2 gap-4">
+              <LookFigure pieces={TECH_INTERVIEW.pieces} className="h-72 w-full md:h-[26rem]" />
+              <LookFigure pieces={SWAPPED_PIECES} className="h-72 w-full md:h-[26rem]" />
+            </div>
+            <div>
+              <h2 className="font-display text-5xl leading-none md:text-7xl">
+                הבלייזר לא אתם? מחליפים רק אותו.
+              </h2>
+              <p className="mt-5 max-w-[50ch] text-lg text-ink-soft">
+                כל פריט מוחלף בנפרד ושאר הלוק נשאר. אפשר גם לכתוב מה לשנות: יותר נוח, בלי שחור, משהו
+                לגשם. לוקים שאהבתם נשמרים בחשבון.
+              </p>
+            </div>
           </div>
-          <div className="art-ring" />
-          <div className="art-card art-card-main">
-            <span className="art-sun">✳</span>
-            <strong>
-              YOUR STYLE
-              <br />
-              YOUR RULES.
-            </strong>
-            <span className="art-card-footer">
-              make it yours <span>↗</span>
-            </span>
+        </section>
+
+        <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-20 md:grid-cols-2 md:gap-14">
+          <div>
+            <h2 className="font-display text-5xl leading-none md:text-7xl">קונים איפה שרוצים</h2>
+            <p className="mt-5 max-w-[50ch] text-lg text-ink-soft">
+              ליד כל פריט יש חיפוש מוכן ב-ASOS וב-Zara. אנחנו לא מוכרים בגדים, והמחיר והמלאי מופיעים
+              רק באתר החנות.
+            </p>
           </div>
-          <div className="art-card art-card-bottom">
-            <span>02 / THE FIND</span>
-            <strong>
-              פריטים שכיף
-              <br />
-              לגלות.
-            </strong>
-          </div>
-        </div>
-      </section>
-      <section id="how-it-works" className="how-section">
-        <div className="shell">
-          <div className="section-heading">
-            <p className="eyebrow">קצת יותר פשוט</p>
-            <h2>
-              שלושה צעדים.
-              <br />
-              <em>הרבה יותר אתם.</em>
-            </h2>
-          </div>
-          <div className="steps">
-            <article className="step">
-              <span className="step-number">01</span>
-              <h3>בוחרים כיוון</h3>
-              <p>מגדירים סגנון, אירוע ומזג אוויר בכמה שניות.</p>
-            </article>
-            <article className="step">
-              <span className="step-number">02</span>
-              <h3>מקבלים רעיונות</h3>
-              <p>רואים פריטי לבוש שכדאי להתחיל מהם את החיפוש.</p>
-            </article>
-            <article className="step">
-              <span className="step-number">03</span>
-              <h3>ממשיכים לחנות</h3>
-              <p>פותחים חיפוש בחנויות חיצוניות ובוחרים בעצמכם מה מתאים.</p>
-            </article>
-          </div>
-          <Link className="button button-dark" href="/discover">
-            יאללה, ננסה <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-      </section>
-    </main>
+          <ul className="divide-y divide-seam border-y border-seam">
+            {BEACH_WEDDING.pieces.map((piece) => (
+              <li key={piece.name} className="flex flex-wrap items-center gap-x-4 py-2">
+                <span
+                  aria-hidden="true"
+                  className="size-4 rounded-full border border-ink/25"
+                  style={{ backgroundColor: piece.colorHex }}
+                />
+                <span className="me-auto">
+                  {piece.name}, {piece.colorName}
+                </span>
+                {retailerLinks(piece.searchQuery).map((link) => (
+                  <Button key={link.name} asChild variant="quiet" size="text">
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`חיפוש ${piece.name} ב-${link.name}, נפתח בחלון חדש`}
+                    >
+                      {link.name}
+                    </a>
+                  </Button>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </>
   );
 }

@@ -1,40 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { IBM_Plex_Sans_Hebrew, Karantina } from "next/font/google";
 import "./globals.css";
 
+const plex = IBM_Plex_Sans_Hebrew({
+  weight: ["400", "500", "600"],
+  subsets: ["hebrew", "latin"],
+  variable: "--font-plex",
+});
+const karantina = Karantina({
+  weight: "700",
+  subsets: ["hebrew", "latin"],
+  variable: "--font-karantina",
+});
+
 export const metadata: Metadata = {
-  title: "Fit For You | סטייל שמתאים לך",
-  description: "גלו רעיונות ללבוש וחפשו פריטים שמתאימים לסגנון שלכם.",
+  title: { default: "Fit For You: סטייליסט אישי בעברית", template: "%s | Fit For You" },
+  description: "כותבים לאן הולכים, מקבלים לוק מלא, מחליפים מה שלא מתאים וממשיכים לחיפוש בחנויות.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" className={`${plex.variable} ${karantina.variable}`}>
       <body>
-        <a className="skip-link" href="#main">
+        <a
+          href="#main"
+          className="absolute start-4 -top-24 z-50 rounded-control bg-ink px-4 py-3 text-white focus:top-4"
+        >
           דלגו לתוכן
         </a>
-        <header className="site-header">
-          <div className="shell nav-row">
-            <Link className="wordmark" href="/" aria-label="Fit For You, עמוד הבית">
-              FIT <span>FOR</span> YOU<span className="wordmark-dot">.</span>
-            </Link>
-            <nav className="nav-links" aria-label="ניווט ראשי">
-              <Link href="/#how-it-works">איך זה עובד</Link>
-              <Link href="/discover">גילוי פריטים</Link>
-            </nav>
-            <Link className="nav-cta" href="/discover">
-              למצוא את הסגנון שלי <span aria-hidden="true">←</span>
-            </Link>
-          </div>
-        </header>
         {children}
-        <footer className="site-footer">
-          <div className="shell footer-row">
-            <span>FIT FOR YOU · 2026</span>
-            <span>רעיונות ללבוש, בדרך שלך.</span>
-          </div>
-        </footer>
       </body>
     </html>
   );
