@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
-
-export const MAX_MESSAGE_LENGTH = 500;
+import { MAX_MESSAGE_LENGTH } from "@/lib/stylist/contract";
 
 type Props = { label: string; placeholder: string; busy: boolean; onSend: (text: string) => void };
 

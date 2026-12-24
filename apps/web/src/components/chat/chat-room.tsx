@@ -1,51 +1,63 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { LookFigure } from "@/components/look/look-figure";
 import { LookView } from "@/components/look/look-view";
 import { Mirror } from "@/components/look/mirror";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { demoReply } from "@/lib/look/demo";
-import { SLOT_LABELS, type Look, type StylistReply } from "@/lib/look/schema";
+import { SLOT_LABELS, type Look } from "@/lib/look/schema";
+import { FALLBACK_NOTICES, type Exchange, type FallbackReason } from "@/lib/stylist/contract";
+import { askStylist, SEND_ERRORS, type SendError } from "./ask-stylist";
 import { Composer } from "./composer";
 
-type Fitting = { id: number; request: string; reply: StylistReply; saved: boolean };
+type Fitting = Exchange & { fallback?: FallbackReason | null };
+type Props = {
+  conversation?: { id: string; title: string; exchanges: Exchange[] };
+  recent?: { id: string; title: string }[];
+};
 
 const STARTERS = ["חתונה בחוף ביום חמישי", "ראיון עבודה בהייטק", "סוף שבוע קר בירושלים"];
 const REFINEMENTS = ["יותר אלגנטי", "יותר נוח", "בצבעים אחרים"];
 
-export function ChatRoom() {
-  const [fittings, setFittings] = useState<Fitting[]>([]);
-  const [currentId, setCurrentId] = useState<number | null>(null);
+export function ChatRoom({ conversation, recent = [] }: Props) {
+  const [conversationId, setConversationId] = useState(conversation?.id ?? null);
+  const [fittings, setFittings] = useState<Fitting[]>(conversation?.exchanges ?? []);
+  const [currentId, setCurrentId] = useState<number | null>(fittings.at(-1)?.id ?? null);
   const [pending, setPending] = useState<string | null>(null);
+  const [failed, setFailed] = useState<{ request: string; error: SendError } | null>(null);
 
   const current = fittings.find((fitting) => fitting.id === currentId) ?? null;
   const looks = fittings.filter((fitting) => fitting.reply.type === "look");
   const currentLook = current?.reply.type === "look" ? current.reply.look : null;
-  const lastLook: Look | null = currentLook ?? lookOf(looks.at(-1));
 
   async function send(request: string) {
     if (pending) return;
     setPending(request);
-    const reply = await demoReply(request, lastLook);
-    const id = fittings.length + 1;
-    setFittings((all) => [...all, { id, request, reply, saved: false }]);
-    setCurrentId(id);
+    setFailed(null);
+    const result = await askStylist(request, conversationId);
     setPending(null);
+    if ("error" in result) {
+      setFailed({ request, error: result.error });
+      return;
+    }
+    const { messageId: id, reply, fallback } = result;
+    setFittings((all) => [...all, { id, request, reply, fallback }]);
+    setCurrentId(id);
+    if (!conversationId) {
+      setConversationId(result.conversationId);
+      // A refresh or a bookmark now returns to this conversation.
+      window.history.replaceState(null, "", `/chat/${result.conversationId}`);
+    }
   }
 
   // The opening request stays the title; later messages are changes made to it.
-  const opening = fittings[0]?.request ?? pending;
+  const opening = conversation?.title ?? fittings[0]?.request ?? pending ?? failed?.request;
   const heading = opening ?? "לאן הולכים?";
   const latest = pending ?? current?.request;
   const change = latest !== opening ? latest : null;
   const running = pending !== null;
-
-  function startOver() {
-    setFittings([]);
-    setCurrentId(null);
-  }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5">
@@ -76,7 +88,10 @@ export function ChatRoom() {
                       aria-label={fitting.request}
                       title={fitting.request}
                       disabled={running}
-                      onClick={() => setCurrentId(fitting.id)}
+                      onClick={() => {
+                        setCurrentId(fitting.id);
+                        setFailed(null);
+                      }}
                       className="h-24 w-18 rounded-control border-2 border-transparent bg-mirror p-1.5 hover:border-ink/40 aria-[current]:border-ink"
                     >
                       <LookFigure
@@ -92,18 +107,34 @@ export function ChatRoom() {
           )}
         </div>
 
+        {failed && (
+          <div role="alert" className="mt-6 flex flex-wrap items-center gap-4">
+            <p className="font-medium text-thread">{SEND_ERRORS[failed.error]}</p>
+            {failed.error === "signed_out" ? (
+              <Button asChild variant="outline">
+                <Link href="/login">כניסה</Link>
+              </Button>
+            ) : (
+              failed.error === "failed" && (
+                <Button variant="outline" onClick={() => send(failed.request)}>
+                  לנסות שוב
+                </Button>
+              )
+            )}
+          </div>
+        )}
+        {current?.fallback && !running && !failed && (
+          <p role="note" className="mt-6 max-w-[70ch] border-s-4 border-tape ps-4">
+            {FALLBACK_NOTICES[current.fallback]}
+          </p>
+        )}
+
         <div className="mt-6">
           {currentLook && current ? (
             <LookView
               key={current.id}
               look={currentLook}
               running={running}
-              saved={current.saved}
-              onSave={() =>
-                setFittings((all) =>
-                  all.map((item) => (item.id === current.id ? { ...item, saved: true } : item)),
-                )
-              }
               onSwap={(piece) => send(`להחליף את ${SLOT_LABELS[piece.slot]}`)}
             />
           ) : running ? (
@@ -124,6 +155,23 @@ export function ChatRoom() {
                 כתבו את האירוע, מזג האוויר ומה נוח לכם. אפשר גם להתחיל מאחד מאלה:
               </p>
               <Choices options={STARTERS} onChoose={send} />
+              {recent.length > 0 && (
+                <section className="mt-12 max-w-2xl">
+                  <h2 className="text-lg font-semibold">שיחות קודמות</h2>
+                  <ul className="mt-2 divide-y divide-seam border-y border-seam">
+                    {recent.map(({ id, title }) => (
+                      <li key={id}>
+                        <Link
+                          href={`/chat/${id}`}
+                          className="block truncate py-3 underline-offset-4 hover:underline"
+                        >
+                          {title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           )}
         </div>
@@ -132,8 +180,10 @@ export function ChatRoom() {
       <div className="sticky bottom-0 bg-white pt-3 pb-5">
         {currentLook && (
           <div className="mb-3 flex gap-2 overflow-x-auto p-1">
-            <Button variant="quiet" className="px-2" disabled={running} onClick={startOver}>
-              לוק חדש
+            <Button asChild variant="quiet" className="px-2">
+              {/* A full load: the address bar moved without the router, so its cache is stale. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/chat">לוק חדש</a>
             </Button>
             {REFINEMENTS.map((text) => (
               <Button key={text} variant="outline" disabled={running} onClick={() => send(text)}>
