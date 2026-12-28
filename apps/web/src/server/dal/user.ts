@@ -7,7 +7,17 @@ import { createClient } from "@/lib/supabase/server";
 export const getUser = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return data ? { id: data.claims.sub } : null;
+  if (!data) return null;
+  const { sub, email, amr } = data.claims;
+  // An emailed link proves control of the inbox, so for an hour it may replace the password.
+  const provedEmailAt = (amr ?? [])
+    .map((entry) => (typeof entry === "object" && entry.method === "otp" ? entry.timestamp : 0))
+    .reduce((latest, time) => Math.max(latest, time), 0);
+  return {
+    id: sub,
+    email: email ?? "",
+    mayResetPassword: Date.now() / 1000 - provedEmailAt < 60 * 60,
+  };
 });
 
 export async function requireUser() {

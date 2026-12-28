@@ -1,11 +1,6 @@
 import type { StylistReply } from "@/lib/look/schema";
+import type { Preferences } from "@/lib/preferences";
 import type { Exchange } from "@/lib/stylist/contract";
-
-export type Preferences = {
-  fit: "women" | "men" | "any";
-  favoriteColors: string;
-  avoid: string;
-};
 
 /** Everything an answer may depend on. Holds no name, email or account id. */
 export type Turn = {

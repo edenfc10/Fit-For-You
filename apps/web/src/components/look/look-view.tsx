@@ -11,11 +11,13 @@ type Props = {
   look: Look;
   running?: boolean;
   saved?: boolean;
+  headingLevel?: "h1" | "h2";
   onSave?: () => void;
   onSwap?: (piece: Piece) => void;
 };
 
-export function LookView({ look, running, saved, onSave, onSwap }: Props) {
+export function LookView({ look, running, saved, headingLevel, onSave, onSwap }: Props) {
+  const Heading = headingLevel ?? "h2";
   const [active, setActive] = useState<Piece | null>(null);
 
   return (
@@ -29,7 +31,7 @@ export function LookView({ look, running, saved, onSave, onSwap }: Props) {
       />
       <div>
         <div className="flex items-start justify-between gap-4">
-          <h2 className="text-2xl font-semibold text-balance">{look.title}</h2>
+          <Heading className="text-2xl font-semibold text-balance">{look.title}</Heading>
           {onSave && (
             <Button variant={saved ? "outline" : "primary"} disabled={saved} onClick={onSave}>
               {saved ? "הלוק נשמר" : "שמירת הלוק"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LookFigure } from "@/components/look/look-figure";
 import { LookView } from "@/components/look/look-view";
@@ -8,11 +8,11 @@ import { Mirror } from "@/components/look/mirror";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { SLOT_LABELS, type Look } from "@/lib/look/schema";
-import { FALLBACK_NOTICES, type Exchange, type FallbackReason } from "@/lib/stylist/contract";
+import { FALLBACK_NOTICES, type Exchange } from "@/lib/stylist/contract";
+import { saveLook } from "@/server/looks/actions";
 import { askStylist, SEND_ERRORS, type SendError } from "./ask-stylist";
 import { Composer } from "./composer";
 
-type Fitting = Exchange & { fallback?: FallbackReason | null };
 type Props = {
   conversation?: { id: string; title: string; exchanges: Exchange[] };
   recent?: { id: string; title: string }[];
@@ -23,10 +23,18 @@ const REFINEMENTS = ["יותר אלגנטי", "יותר נוח", "בצבעים �
 
 export function ChatRoom({ conversation, recent = [] }: Props) {
   const [conversationId, setConversationId] = useState(conversation?.id ?? null);
-  const [fittings, setFittings] = useState<Fitting[]>(conversation?.exchanges ?? []);
+  const [fittings, setFittings] = useState<Exchange[]>(conversation?.exchanges ?? []);
   const [currentId, setCurrentId] = useState<number | null>(fittings.at(-1)?.id ?? null);
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ request: string; error: SendError } | null>(null);
+
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  // Back from another page can restore the empty chat under a conversation's address,
+  // because `send` moved the address without the router. Load the real page instead.
+  useEffect(() => {
+    if (!conversation && window.location.pathname !== "/chat") window.location.reload();
+  }, [conversation]);
 
   const current = fittings.find((fitting) => fitting.id === currentId) ?? null;
   const looks = fittings.filter((fitting) => fitting.reply.type === "look");
@@ -43,13 +51,27 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
       return;
     }
     const { messageId: id, reply, fallback } = result;
-    setFittings((all) => [...all, { id, request, reply, fallback }]);
+    setFittings((all) => [...all, { id, request, reply, fallback, saved: false }]);
     setCurrentId(id);
     if (!conversationId) {
       setConversationId(result.conversationId);
       // A refresh or a bookmark now returns to this conversation.
       window.history.replaceState(null, "", `/chat/${result.conversationId}`);
     }
+  }
+
+  async function save(id: number) {
+    const mark = (saved: boolean) =>
+      setFittings((all) => all.map((item) => (item.id === id ? { ...item, saved } : item)));
+    setSaveFailed(false);
+    mark(true);
+    const saved = await saveLook(id).then(
+      (result) => result.saved,
+      () => false,
+    );
+    if (saved) return;
+    mark(false);
+    setSaveFailed(true);
   }
 
   // The opening request stays the title; later messages are changes made to it.
@@ -123,6 +145,11 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
             )}
           </div>
         )}
+        {saveFailed && (
+          <p role="alert" className="mt-6 font-medium text-thread">
+            הלוק לא נשמר. בדקו את החיבור לאינטרנט ונסו שוב.
+          </p>
+        )}
         {current?.fallback && !running && !failed && (
           <p role="note" className="mt-6 max-w-[70ch] border-s-4 border-tape ps-4">
             {FALLBACK_NOTICES[current.fallback]}
@@ -135,6 +162,8 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
               key={current.id}
               look={currentLook}
               running={running}
+              saved={current.saved}
+              onSave={() => save(current.id)}
               onSwap={(piece) => send(`להחליף את ${SLOT_LABELS[piece.slot]}`)}
             />
           ) : running ? (
@@ -203,7 +232,7 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
   );
 }
 
-function lookOf(fitting: Fitting | undefined): Look | null {
+function lookOf(fitting: Exchange | undefined): Look | null {
   return fitting?.reply.type === "look" ? fitting.reply.look : null;
 }
 

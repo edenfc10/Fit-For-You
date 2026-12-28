@@ -9,7 +9,11 @@ export const stylistRequestSchema = z.object({
 });
 
 /** Why an answer came from the fixed wardrobe instead of the stylist. */
-export type FallbackReason = "user_limit" | "site_limit" | "unavailable";
+const FALLBACK_REASONS = ["user_limit", "site_limit", "unavailable"] as const;
+export type FallbackReason = (typeof FALLBACK_REASONS)[number];
+
+/** Kept next to a stored reply, so a refresh still says who dressed them. */
+export const storedFallbackSchema = z.object({ fallback: z.enum(FALLBACK_REASONS).nullable() });
 
 export const FALLBACK_NOTICES: Record<FallbackReason, string> = {
   user_limit: "הגעתם למכסה היומית של הסטייליסט. עד מחר הלוקים מגיעים ממבחר קבוע.",
@@ -25,4 +29,10 @@ export type StylistAnswer = {
 };
 
 /** One request and the answer to it, as the chat shows them. */
-export type Exchange = { id: number; request: string; reply: StylistReply };
+export type Exchange = {
+  id: number;
+  request: string;
+  reply: StylistReply;
+  fallback: FallbackReason | null;
+  saved: boolean;
+};

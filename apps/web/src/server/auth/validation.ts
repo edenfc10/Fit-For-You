@@ -11,12 +11,16 @@ export const loginSchema = z.object({
   password: z.string().min(1, "כתבו את הסיסמה"),
 });
 
+const newPassword = z
+  .string()
+  .min(MIN_PASSWORD_LENGTH, `הסיסמה צריכה לפחות ${MIN_PASSWORD_LENGTH} תווים`)
+  .max(72, "הסיסמה ארוכה מדי, עד 72 תווים");
+
+export const newPasswordSchema = z.object({ password: newPassword });
+
 export const signupSchema = z.object({
   email,
-  password: z
-    .string()
-    .min(MIN_PASSWORD_LENGTH, `הסיסמה צריכה לפחות ${MIN_PASSWORD_LENGTH} תווים`)
-    .max(72, "הסיסמה ארוכה מדי, עד 72 תווים"),
+  password: newPassword,
   adult: z.literal("on", "ההרשמה פתוחה מגיל 18"),
   aiTerms: z.literal("on", "בלי האישור הזה אי אפשר להפעיל את הסטייליסט"),
 });
@@ -24,7 +28,7 @@ export const signupSchema = z.object({
 export type Field = "email" | "password" | "adult" | "aiTerms";
 
 export type AuthState = {
-  status: "idle" | "error" | "check-email";
+  status: "idle" | "error" | "check-email" | "done";
   message?: string;
   /** The account exists but its address was never confirmed, so offer a new link. */
   unconfirmed?: boolean;
@@ -42,6 +46,7 @@ const MESSAGES: Record<string, string> = {
   invalid_credentials: "המייל או הסיסמה לא נכונים.",
   email_not_confirmed: "המייל עוד לא אושר. פתחו את הקישור ששלחנו, או בקשו קישור חדש.",
   weak_password: "הסיסמה קלה מדי לניחוש. בחרו סיסמה ארוכה יותר.",
+  same_password: "זו הסיסמה הנוכחית. בחרו סיסמה אחרת.",
   email_address_invalid: "אי אפשר לשלוח לכתובת הזו. בדקו שאין בה טעות.",
   over_email_send_rate_limit: "נשלחו יותר מדי מיילים. נסו שוב בעוד כמה דקות.",
   over_request_rate_limit: "היו יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",

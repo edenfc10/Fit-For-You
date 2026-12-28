@@ -28,6 +28,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       )}
       <LoginForm />
+      <p className="mt-4">
+        <Link href="/forgot-password" className="underline underline-offset-4">
+          שכחתי סיסמה
+        </Link>
+      </p>
     </AuthPage>
   );
 }

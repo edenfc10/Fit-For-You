@@ -40,7 +40,8 @@ export async function POST(request: Request) {
   const quota = provider ? await consumeAiQuota(user.id) : "ok";
   const { reply, unavailable } = await askStylist(turn, quota === "ok" ? provider : null);
 
-  const stored = await recordExchange(user.id, conversationId, message, reply);
+  const fallback = quota !== "ok" ? quota : unavailable ? "unavailable" : null;
+  const stored = await recordExchange(user.id, conversationId, message, reply, fallback);
   if ("error" in stored) {
     return refuse(stored.error === "not_found" ? 404 : 429, stored.error);
   }
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
     conversationId: stored.conversation_id,
     messageId: stored.message_id,
     reply,
-    fallback: quota !== "ok" ? quota : unavailable ? "unavailable" : null,
+    fallback,
   };
   return NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
 }

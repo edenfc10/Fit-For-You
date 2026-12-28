@@ -10,6 +10,7 @@ const button = cva(
       variant: {
         primary: "bg-tape text-ink hover:bg-tape-deep",
         outline: "border border-ink/25 bg-white text-ink hover:border-ink",
+        danger: "bg-thread text-white hover:bg-thread/90",
         quiet: "text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink",
       },
       size: {

@@ -3,7 +3,7 @@ import { Mirror } from "@/components/look/mirror";
 import { SiteHeader } from "@/components/site-header";
 import type { Look } from "@/lib/look/schema";
 
-type Props = { title: string; look: Look; children: ReactNode; footer: ReactNode };
+type Props = { title: string; look: Look; children: ReactNode; footer?: ReactNode };
 
 export function AuthPage({ title, look, children, footer }: Props) {
   return (
@@ -16,7 +16,7 @@ export function AuthPage({ title, look, children, footer }: Props) {
         <div>
           <h1 className="font-display text-6xl leading-none md:text-7xl">{title}</h1>
           <div className="mt-8">{children}</div>
-          <p className="mt-6">{footer}</p>
+          {footer && <p className="mt-6">{footer}</p>}
         </div>
         <Mirror pieces={look.pieces} decorative className="hidden h-[36rem] md:flex" />
       </main>

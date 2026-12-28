@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { stylistReplySchema, type StylistReply } from "@/lib/look/schema";
-import type { Exchange } from "@/lib/stylist/contract";
+import { storedFallbackSchema, type Exchange, type FallbackReason } from "@/lib/stylist/contract";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ export async function getConversation(id: string): Promise<Conversation | null> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("conversations")
-    .select("id, title, messages(id, role, content, reply)")
+    .select("id, title, messages(id, role, content, reply, saved_looks(id))")
     .eq("id", id)
     .order("id", { referencedTable: "messages" })
     .maybeSingle();
@@ -29,7 +29,14 @@ export async function getConversation(id: string): Promise<Conversation | null> 
     if (message.role === "user") request = message.content;
     else {
       const reply = stylistReplySchema.safeParse(message.reply);
-      if (reply.success) exchanges.push({ id: message.id, request, reply: reply.data });
+      if (!reply.success) continue;
+      exchanges.push({
+        id: message.id,
+        request,
+        reply: reply.data,
+        fallback: storedFallbackSchema.safeParse(message.reply).data?.fallback ?? null,
+        saved: message.saved_looks.length > 0,
+      });
     }
   }
   return { id: data.id, title: data.title, exchanges };
@@ -46,6 +53,14 @@ export async function recentConversations(limit: number) {
   return data as { id: string; title: string }[];
 }
 
+/** Messages go with them. Saved looks are separate copies and stay. */
+export async function deleteConversations(userId: string, id?: string) {
+  const supabase = await createClient();
+  const own = supabase.from("conversations").delete().eq("user_id", userId);
+  const { error } = await (id ? own.eq("id", id) : own);
+  if (error) throw new Error(`Deleting conversations failed: ${error.message}`);
+}
+
 const recordedSchema = z.union([
   z.object({ conversation_id: z.uuid(), message_id: z.number() }),
   z.object({ error: z.enum(["not_found", "daily_limit"]) }),
@@ -56,13 +71,14 @@ export async function recordExchange(
   conversationId: string | null,
   request: string,
   reply: StylistReply,
+  fallback: FallbackReason | null,
 ) {
   const { data, error } = await createAdminClient().rpc("record_exchange", {
     p_user_id: userId,
     p_conversation_id: conversationId,
     p_request: request,
     p_answer: reply.type === "look" ? reply.look.title : reply.text,
-    p_reply: reply,
+    p_reply: { ...reply, fallback },
     p_daily_limit: DAILY_EXCHANGES,
   });
   if (error) throw new Error(`Storing an exchange failed: ${error.message}`);

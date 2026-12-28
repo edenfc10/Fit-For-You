@@ -20,7 +20,7 @@ export function TextField({ label, error, hint, ...input }: TextFieldProps) {
         dir="ltr"
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? noteId : undefined}
-        className="mt-1.5 block min-h-12 w-full rounded-control border border-ink/45 bg-white px-3 text-end aria-invalid:border-2 aria-invalid:border-thread"
+        className="mt-1.5 block min-h-12 w-full rounded-control border border-ink/45 bg-white px-3 aria-invalid:border-2 aria-invalid:border-thread [&[dir=ltr]]:text-end"
         {...input}
       />
       {note && (

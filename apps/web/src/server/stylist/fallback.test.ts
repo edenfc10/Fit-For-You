@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SLOT_LABELS, stylistReplySchema } from "@/lib/look/schema";
+import type { Preferences } from "@/lib/preferences";
 import { fallbackReply, readsAsRequest } from "./fallback";
-import type { Preferences } from "./turn";
 import { lookOf, turn } from "./turn.fixture";
 
 const WEATHER = ["חם", "נעים", "קר"];

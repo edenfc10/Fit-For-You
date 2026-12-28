@@ -2,11 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/server/dal/user";
 import {
   authMessage,
   emailSchema,
   fieldErrors,
   loginSchema,
+  newPasswordSchema,
   signupSchema,
   type AuthState,
 } from "./validation";
@@ -69,6 +71,34 @@ export async function resendConfirmation(_: AuthState, form: FormData): Promise<
   const { error } = await supabase.auth.resend({ type: "signup", email: input.data.email });
   if (error) return { status: "error", message: authMessage(error.code), values };
   return { status: "check-email", values };
+}
+
+export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const values = submitted(form);
+  const input = emailSchema.safeParse(values);
+  if (!input.success) return { status: "error", fields: fieldErrors(input.error), values };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(input.data.email);
+  // Only a registered address can hit the email limit, so saying so would reveal the account.
+  if (error && error.code !== "over_email_send_rate_limit") {
+    return { status: "error", message: authMessage(error.code), values };
+  }
+  return { status: "check-email", values };
+}
+
+export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
+  const user = await getUser();
+  if (!user?.mayResetPassword) redirect("/forgot-password?link=expired");
+  const input = newPasswordSchema.safeParse({ password: form.get("password") });
+  if (!input.success) return { status: "error", fields: fieldErrors(input.error) };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: input.data.password });
+  if (error) return { status: "error", message: authMessage(error.code) };
+  // Whoever else was signed in with the old password is out.
+  await supabase.auth.signOut({ scope: "others" });
+  return { status: "done" };
 }
 
 export async function logOut() {

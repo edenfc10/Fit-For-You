@@ -38,21 +38,24 @@ npm run db:test                  # who can read and write what, in pgTAP
 
 ## Where things are
 
-| Path                  | What                                                                   |
-| --------------------- | ---------------------------------------------------------------------- |
-| `src/lib/look`        | The look contract (Zod), retailer links, sample looks                  |
-| `src/lib/stylist`     | What the browser and the stylist API exchange                          |
-| `src/components/look` | Garment drawings and the look screen                                   |
-| `src/components/chat` | The conversation                                                       |
-| `src/server`          | Server-only code: sign-up and login actions, access to the user's data |
-| `src/server/stylist`  | Prompt, providers, validation and the fixed wardrobe                   |
-| `src/proxy.ts`        | Session refresh and login redirects                                    |
-| `supabase`            | Local config, migrations, email template, access tests                 |
+| Path                      | What                                                                   |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `src/lib/look`            | The look contract (Zod), retailer links, sample looks                  |
+| `src/lib/stylist`         | What the browser and the stylist API exchange                          |
+| `src/components/look`     | Garment drawings and the look screen                                   |
+| `src/components/chat`     | The conversation                                                       |
+| `src/server`              | Server-only code: sign-up and login actions, access to the user's data |
+| `src/components/settings` | Preferences and account deletion                                       |
+| `src/server/stylist`      | Prompt, providers, validation and the fixed wardrobe                   |
+| `src/proxy.ts`            | Session refresh and login redirects                                    |
+| `supabase`                | Local config, migrations, email template, access tests                 |
 
 ## Status
 
-Sign-up, email confirmation, login, the stylist and stored conversations work. The Gemini provider is tested against a local stand-in, not yet against the real service.
+Accounts (sign-up, email confirmation, login, password reset, deletion), the stylist, stored conversations, saved looks and preferences work. The Gemini provider is tested against a local stand-in, not yet against the real service.
 
-Next: saved looks, settings (preferences, deleting conversations and the account) and password reset.
+Next: database and browser tests in CI.
+
+A hosted Supabase project needs the auth settings and both email templates from `supabase/config.jsonc`, including `sms.enable_confirmations` (hides whether an address is registered) and `secure_password_change`.
 
 Before a public launch: an SMTP provider (Supabase's built-in sender only reaches project members), and the Gemini free-tier limits in `../../docs/style-v2-implementation-plan.md`.
