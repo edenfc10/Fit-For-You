@@ -36,3 +36,42 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The whole site against a fresh local Supabase. The stylist is the fake one, so no
+  # key, no real email and no outside service is involved.
+  end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - name: Start Supabase
+        run: npx supabase start -x studio,postgres-meta > /dev/null
+      - name: Use its local keys
+        run: |
+          npx supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          sed -n \
+            -e 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p' \
+            -e 's/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/p' \
+            -e 's/^SECRET_KEY=/SUPABASE_SECRET_KEY=/p' \
+            "$RUNNER_TEMP/supabase.env" > .env.local
+          test "$(wc -l < .env.local)" -eq 3
+      - run: npm run db:test
+      - run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
+          retention-days: 7

@@ -34,6 +34,7 @@ A production server with no key says the stylist is unavailable; it never passes
 ```bash
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 npm run db:test                  # who can read and write what, in pgTAP
+npm run test:e2e                 # the built site in Chrome, with the fake stylist
 ```
 
 ## Where things are
@@ -48,13 +49,14 @@ npm run db:test                  # who can read and write what, in pgTAP
 | `src/components/settings` | Preferences and account deletion                                       |
 | `src/server/stylist`      | Prompt, providers, validation and the fixed wardrobe                   |
 | `src/proxy.ts`            | Session refresh and login redirects                                    |
+| `e2e`                     | Browser tests (Playwright)                                             |
 | `supabase`                | Local config, migrations, email template, access tests                 |
 
 ## Status
 
 Accounts (sign-up, email confirmation, login, password reset, deletion), the stylist, stored conversations, saved looks and preferences work. The Gemini provider is tested against a local stand-in, not yet against the real service.
 
-Next: database and browser tests in CI.
+CI runs all of these on `development/style-v2`, the last two against a fresh local Supabase.
 
 A hosted Supabase project needs the auth settings and both email templates from `supabase/config.jsonc`, including `sms.enable_confirmations` (hides whether an address is registered) and `secure_password_change`.
 
