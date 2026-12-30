@@ -1,3 +1,5 @@
+> Superseded by [architecture.md](architecture.md). Kept as a record of the first plan.
+
 # Style V2 implementation plan
 
 > **Updated 2026-12-24.** The owner approved a new direction: a conversational stylist, Supabase (Postgres, Auth, row level security) instead of Firebase with no data migration, and sign-up before use. Work stays on `development/style-v2`. Done: design system, database schema, sign-up and login, and the stylist API with stored conversations, daily limits and a Gemini provider (not yet run against the real service). Also done (2026-12-28): saved looks, settings, password reset and account deletion. CI also runs the database and browser tests. Next: trying the real Gemini, then the launch conditions. Where the text below disagrees, this note wins.

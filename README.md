@@ -6,7 +6,7 @@ The new site lives in [`apps/web`](apps/web) on `development/style-v2`: a conver
 
 The first site is kept in `img/` for reference. Everything below describes that legacy site, which no longer installs as written.
 
-See [the implementation plan](docs/style-v2-implementation-plan.md) and [architecture proposal](docs/style-v2-architecture-proposal.md).
+See [the architecture](docs/architecture.md) and [the decisions behind it](docs/decisions/).
 
 ---
 

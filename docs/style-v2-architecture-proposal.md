@@ -1,3 +1,5 @@
+> Superseded by [architecture.md](architecture.md). Kept as a record of the first plan.
+
 # Style Advisor V2: baseline and architecture proposal
 
 Status: DRAFT architecture, with product direction confirmed on 2026-12-20. Source: `main` at `e2b462571ba80b2ef2779c39876f66de129c9854`. Work branch: `development/style-v2`.
