@@ -1,5 +1,7 @@
 # Architecture
 
+> **History, not a plan.** Superseded by [REQUERMENTS.MD](../REQUERMENTS.MD), which wins wherever the two disagree. This page describes an earlier target: guest access, the full brief, the shopping list, live offers and the 3D studio are out of scope, and the agent limits have changed.
+
 Fit For You is a Hebrew style advisor. A visitor describes where they are going, and an AI
 agent searches a product catalogue, picks real rows from it and returns a report: a full
 outfit, why it works, one tip, and offers for each piece from low price to high.

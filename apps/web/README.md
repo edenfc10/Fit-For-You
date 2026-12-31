@@ -54,10 +54,12 @@ npm run test:e2e                 # the built site in Chrome, with the fake styli
 
 ## Status
 
+This section says what the code does today. What is required and planned is in [REQUERMENTS.MD](../../REQUERMENTS.MD), and work is tracked in [GitHub Issues](https://github.com/edenfc10/Fit-For-You/issues).
+
 Accounts (sign-up, email confirmation, login, password reset, deletion), the stylist, stored conversations, saved looks and preferences work. The Gemini provider is tested against a local stand-in, not yet against the real service.
 
 CI runs all of these on `development/style-v2`, the last two against a fresh local Supabase.
 
 A hosted Supabase project needs the auth settings and both email templates from `supabase/config.jsonc`, including `sms.enable_confirmations` (hides whether an address is registered) and `secure_password_change`.
 
-Before a public launch: an SMTP provider (Supabase's built-in sender only reaches project members), and the Gemini free-tier limits in `../../docs/style-v2-implementation-plan.md`.
+Before a public launch: an SMTP provider (Supabase's built-in sender only reaches project members), and the Gemini free-tier limits in [REQUERMENTS.MD](../../REQUERMENTS.MD#quality).

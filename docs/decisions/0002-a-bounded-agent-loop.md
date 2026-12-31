@@ -1,5 +1,7 @@
 # 2. The agent is a bounded loop
 
+> **Status: in force, with other limits.** The agent is planned, not built, and gets 4 model calls, 6 searches and 60 seconds. See [REQUERMENTS.MD](../../REQUERMENTS.MD).
+
 **Context.** Picking an outfit from a catalogue takes a few dependent steps: search, compare,
 sometimes search again. One prompt cannot do that. An open-ended agent can spend a free quota on
 one visitor.

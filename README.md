@@ -6,7 +6,7 @@ The new site lives in [`apps/web`](apps/web) on `development/style-v2`: a conver
 
 The first site is kept in `img/` for reference. Everything below describes that legacy site, which no longer installs as written.
 
-See [the architecture](docs/architecture.md) and [the decisions behind it](docs/decisions/).
+Requirements, target architecture, stages and acceptance criteria are in [REQUERMENTS.MD](REQUERMENTS.MD), the single source of truth. Work is tracked in [GitHub Issues](https://github.com/edenfc10/Fit-For-You/issues). Older plans stay in [`docs/`](docs/) as history.
 
 ---
 

@@ -1,4 +1,4 @@
-> Superseded by [architecture.md](architecture.md). Kept as a record of the first plan.
+> **History, not a plan.** Superseded by [REQUERMENTS.MD](../REQUERMENTS.MD), which wins wherever the two disagree. Kept as a record of the first plan.
 
 # Style V2 implementation plan
 

@@ -1,5 +1,7 @@
 # 4. Products come through one interface, demo first
 
+> **Status: partly in force.** The demo catalogue stays, with 40 items. Live offers are out of scope. See [REQUERMENTS.MD](../../REQUERMENTS.MD).
+
 **Context.** The site should lead to real stores. The free plan of SerpApi, the search service we
 found, allows 250 searches a month. A direct store link costs a second search per product. Store
 affiliate feeds need approval we do not have.

@@ -1,5 +1,7 @@
 # 1. Guests are anonymous Supabase accounts
 
+> **Status: not in force.** Guest access is out of scope and accounts stay. See [REQUERMENTS.MD](../../REQUERMENTS.MD).
+
 **Context.** Visitors should get a report without signing up. Daily limits, row level security
 and saved history all depend on a user id.
 

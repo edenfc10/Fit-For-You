@@ -1,5 +1,7 @@
 # 5. Quality is measured against simpler versions
 
+> **Status: in force, with other numbers.** The test has 20 requests plus 5 held back, and a fixed bar for the agent. See [REQUERMENTS.MD](../../REQUERMENTS.MD).
+
 **Context.** An agent is slower and costs more calls than one prompt or a set of rules. "It looks
 good" does not justify that.
 
