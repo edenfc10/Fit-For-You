@@ -2,7 +2,14 @@ import type { Piece } from "@/lib/look/schema";
 
 export type Weather = "warm" | "mild" | "cold";
 export type Occasion = "everyday" | "work" | "evening";
-export type Option = Piece & { weather: Weather[]; occasions: Occasion[]; womenOnly?: boolean };
+/** What a piece is usually made of. A knit counts as wool, so that nobody who avoids it gets one. */
+export type Material = "wool" | "cotton" | "linen" | "denim" | "leather" | "suede";
+export type Option = Piece & {
+  weather: Weather[];
+  occasions: Occasion[];
+  womenOnly?: boolean;
+  material?: Material;
+};
 
 const W: Weather[] = ["warm"];
 const M: Weather[] = ["mild"];
@@ -270,7 +277,7 @@ const ROWS: Record<Piece["slot"], Row[]> = {
       "סגורות, אבל גמישות",
       "brown suede loafers",
       [...W, ...M],
-      [...K, ...V],
+      ANY_OCCASION,
     ],
     [
       "loafers",
@@ -318,6 +325,29 @@ const ROWS: Record<Piece["slot"], Row[]> = {
   ],
 };
 
+/** By search words, which name each row once. A fabric we cannot know is left out. */
+const MATERIALS: Record<string, Material> = {
+  "lightweight wool blazer charcoal": "wool",
+  "soft cardigan peach": "wool",
+  "long wool coat forest green": "wool",
+  "long wool coat camel": "wool",
+  "linen shirt light blue": "linen",
+  "chunky knit sweater cream": "wool",
+  "heavyweight white t-shirt": "cotton",
+  "cotton t-shirt sage green": "cotton",
+  "fine knit sweater red": "wool",
+  "cotton poplin shirt white": "cotton",
+  "relaxed denim shorts light wash": "denim",
+  "lightweight chino trousers sand": "cotton",
+  "straight leg dark jeans": "denim",
+  "flat leather sandals camel": "leather",
+  "white leather sneakers": "leather",
+  "brown leather ankle boots": "leather",
+  "brown suede loafers": "suede",
+  "black leather loafers": "leather",
+  "wool fedora hat mustard": "wool",
+};
+
 export const WARDROBE = Object.fromEntries(
   Object.entries(ROWS).map(([slot, rows]) => [
     slot,
@@ -334,6 +364,7 @@ export const WARDROBE = Object.fromEntries(
           weather,
           occasions,
           womenOnly,
+          material: MATERIALS[searchQuery],
         }) as Option,
     ),
   ]),

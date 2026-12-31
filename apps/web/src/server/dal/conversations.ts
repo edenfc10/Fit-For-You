@@ -1,7 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { stylistReplySchema, type StylistReply } from "@/lib/look/schema";
-import { storedFallbackSchema, type Exchange, type FallbackReason } from "@/lib/stylist/contract";
+import {
+  replyText,
+  storedFallbackSchema,
+  type Exchange,
+  type FallbackReason,
+} from "@/lib/stylist/contract";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -77,7 +82,7 @@ export async function recordExchange(
     p_user_id: userId,
     p_conversation_id: conversationId,
     p_request: request,
-    p_answer: reply.type === "look" ? reply.look.title : reply.text,
+    p_answer: replyText(reply),
     p_reply: { ...reply, fallback },
     p_daily_limit: DAILY_EXCHANGES,
   });

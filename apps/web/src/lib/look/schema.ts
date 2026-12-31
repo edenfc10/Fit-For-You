@@ -65,13 +65,28 @@ export const lookSchema = z
 export type Piece = z.infer<typeof pieceSchema>;
 export type Look = z.infer<typeof lookSchema>;
 
+const questionReply = z.object({
+  type: z.literal("question"),
+  text: z.string().trim().min(1).max(300),
+  quickReplies: z.array(z.string().trim().min(1).max(40)).min(2).max(4),
+});
+const lookReply = z.object({ type: z.literal("look"), look: lookSchema });
+
+export const MAX_REASONS = 10;
+/** No complete look is left: which piece is missing, and the customer's own words that ruled it out. */
+const impossibleReply = z.object({
+  type: z.literal("impossible"),
+  slot: z.enum(SLOTS),
+  because: z.array(z.string().min(1).max(60)).max(MAX_REASONS),
+});
+
+/** What the model is asked for. Whether a request can be met is decided in code, not by it. */
+export const modelReplySchema = z.discriminatedUnion("type", [questionReply, lookReply]);
+
 export const stylistReplySchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("question"),
-    text: z.string().trim().min(1).max(300),
-    quickReplies: z.array(z.string().trim().min(1).max(40)).min(2).max(4),
-  }),
-  z.object({ type: z.literal("look"), look: lookSchema }),
+  questionReply,
+  lookReply,
+  impossibleReply,
 ]);
 
 export type StylistReply = z.infer<typeof stylistReplySchema>;

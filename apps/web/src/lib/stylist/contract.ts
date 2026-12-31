@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StylistReply } from "@/lib/look/schema";
+import type { Slot, StylistReply } from "@/lib/look/schema";
 
 export const MAX_MESSAGE_LENGTH = 500;
 
@@ -18,8 +18,24 @@ export const storedFallbackSchema = z.object({ fallback: z.enum(FALLBACK_REASONS
 export const FALLBACK_NOTICES: Record<FallbackReason, string> = {
   user_limit: "הגעתם למכסה היומית של הסטייליסט. עד מחר הלוקים מגיעים ממבחר קבוע.",
   site_limit: "הסטייליסט הגיע למכסה היומית של האתר. עד מחר הלוקים מגיעים ממבחר קבוע.",
-  unavailable: "הסטייליסט לא זמין כרגע, אז זה לוק ממבחר קבוע. אפשר לנסות שוב בעוד כמה דקות.",
+  unavailable: "הסטייליסט לא זמין כרגע, אז התשובה מגיעה ממבחר קבוע. אפשר לנסות שוב בעוד כמה דקות.",
 };
+
+/** The reply when what the customer ruled out leaves no complete look. */
+export const IMPOSSIBLE_NOTICES: Record<Slot, string> = {
+  outer: "לא נשארה שכבה עליונה שמתאימה לבקשה.",
+  top: "לא נשאר חלק עליון שמתאים לבקשה.",
+  bottom: "לא נשאר חלק תחתון שמתאים לבקשה.",
+  onepiece: "לא נשארה שמלה שמתאימה לבקשה.",
+  shoes: "לא נשארו נעליים שמתאימות לבקשה.",
+  accessory: "לא נשאר אביזר שמתאים לבקשה.",
+};
+
+/** The reply in one line of text, stored beside its full form. */
+export function replyText(reply: StylistReply): string {
+  if (reply.type === "look") return reply.look.title;
+  return reply.type === "question" ? reply.text : IMPOSSIBLE_NOTICES[reply.slot];
+}
 
 export type StylistAnswer = {
   conversationId: string;

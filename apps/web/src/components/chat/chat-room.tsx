@@ -8,7 +8,7 @@ import { Mirror } from "@/components/look/mirror";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { SLOT_LABELS, type Look } from "@/lib/look/schema";
-import { FALLBACK_NOTICES, type Exchange } from "@/lib/stylist/contract";
+import { FALLBACK_NOTICES, IMPOSSIBLE_NOTICES, type Exchange } from "@/lib/stylist/contract";
 import { saveLook } from "@/server/looks/actions";
 import { askStylist, SEND_ERRORS, type SendError } from "./ask-stylist";
 import { Composer } from "./composer";
@@ -96,10 +96,16 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
             </h1>
             {change && <p className="mt-3 text-xl">{change}</p>}
             <p role="status" className={cn("mt-3 text-ink-soft", !running && "sr-only")}>
-              {running ? "מרכיבים לוק..." : currentLook ? `הלוק מוכן: ${currentLook.title}` : ""}
+              {running
+                ? "מרכיבים לוק..."
+                : currentLook
+                  ? `הלוק מוכן: ${currentLook.title}`
+                  : current?.reply.type === "impossible"
+                    ? IMPOSSIBLE_NOTICES[current.reply.slot]
+                    : ""}
             </p>
           </div>
-          {looks.length > 1 && (
+          {looks.length > (currentLook ? 1 : 0) && (
             <nav aria-label="לוקים קודמים בשיחה" className="min-w-0 md:max-w-md">
               <ul className="flex gap-3 overflow-x-auto p-1">
                 {looks.map((fitting) => (
@@ -177,6 +183,20 @@ export function ChatRoom({ conversation, recent = [] }: Props) {
             <div>
               <p className="max-w-[60ch] text-2xl">{current.reply.text}</p>
               <Choices options={current.reply.quickReplies} onChoose={send} />
+            </div>
+          ) : current?.reply.type === "impossible" ? (
+            <div className="max-w-[60ch]">
+              <p className="text-2xl">{IMPOSSIBLE_NOTICES[current.reply.slot]}</p>
+              {current.reply.because.length > 0 && (
+                <p className="mt-3 text-lg">ביקשתם להימנע מ: {current.reply.because.join(", ")}.</p>
+              )}
+              <p className="mt-3 text-lg text-ink-soft">
+                אפשר לתאר אירוע אחר, או לשנות את &quot;ממה להימנע&quot;{" "}
+                <Link href="/settings" className="underline underline-offset-4">
+                  בהגדרות
+                </Link>
+                .
+              </p>
             </div>
           ) : (
             <div>
