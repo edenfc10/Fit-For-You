@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GARMENTS, stylistReplySchema } from "@/lib/look/schema";
+import { GARMENTS, modelReplySchema } from "@/lib/look/schema";
 import type { Turn } from "./turn";
 
 const FITS = { women: "גזרות נשים", men: "גזרות גברים", any: "לא צוין" };
@@ -69,7 +69,7 @@ const UNSUPPORTED = ["pattern", "minLength", "maxLength", "format"];
 
 /** The reply contract in the JSON Schema subset the model accepts. Zod still has the last word. */
 export function replyJsonSchema(): Record<string, unknown> {
-  const schema: Record<string, unknown> = z.toJSONSchema(stylistReplySchema, {
+  const schema: Record<string, unknown> = z.toJSONSchema(modelReplySchema, {
     io: "input",
     override: ({ jsonSchema }) => {
       const schema = jsonSchema as Record<string, unknown>;

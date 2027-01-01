@@ -54,14 +54,14 @@
 | שיחות, לוקים שמורים והעדפות | כן | כן | לא |
 | הרשאות RLS ומכסות יומיות | כן | כן, בלי בקשות מקבילות באמת | לא |
 | Gemini | כן | מול שרת מדומה בלבד | לא |
-| לוק חלופי לפי חוקים (fallback) | כן, עם תקלה ב-[F-07](#f-07) | חלקית | לא רלוונטי |
+| לוק חלופי לפי חוקים (fallback) | כן | חלקית | לא רלוונטי |
 | קישורים ל-ASOS ול-Zara | כן | מבנה הקישור בלבד | לא |
 | SMTP אמיתי, Supabase בענן ופריסה | לא | לא | לא |
 | קטלוג, validator, מדידה, סוכן ואנגלית | לא | לא | לא |
 
 **תקלות וסיכונים שנמצאו בקריאת הקוד:**
 
-- **"להימנע" לא נאכף.** זה הודגם בהרצת הפונקציה: בקשה להימנע מצמר החזירה מעיל צמר וכובע צמר. כשכל האפשרויות נפסלות, [`fallback.ts:99`](https://github.com/edenfc10/Fit-For-You/blob/d42658167b4a46dff1e462401768a02dd5702aee/apps/web/src/server/stylist/fallback.ts#L99) מתעלם מהבקשה. אצל Gemini זו רק הוראה ב-[`prompt.ts:25`](https://github.com/edenfc10/Fit-For-You/blob/d42658167b4a46dff1e462401768a02dd5702aee/apps/web/src/server/stylist/prompt.ts#L25).
+- **"להימנע" לא נאכף על תשובות Gemini.** זו רק הוראה ב-[`prompt.ts:25`](https://github.com/edenfc10/Fit-For-You/blob/d42658167b4a46dff1e462401768a02dd5702aee/apps/web/src/server/stylist/prompt.ts#L25). בלוק החלופי התקלה תוקנה ב-[#1](https://github.com/edenfc10/Fit-For-You/issues/1).
 - **ניסיון חוזר יוצר כפילות.** לבקשה אין מזהה, ולכן אם התשובה אבדה אחרי השמירה, הניסיון הבא נשמר ומחויב שוב. זה נראה בקוד, ועוד לא שוחזר בבדיקה.
 - **טקסט בעברית משמש כפקודה.** כפתור ההחלפה שולח משפט, ו-[`fallback.ts:104`](https://github.com/edenfc10/Fit-For-You/blob/d42658167b4a46dff1e462401768a02dd5702aee/apps/web/src/server/stylist/fallback.ts#L104) מחפש אותו מילה במילה.
 
@@ -132,7 +132,7 @@ flowchart TD
 | <a id="f-04"></a>F-04 | החלפת פריט משנה רק אותו | P1 | שאר הפריטים זהים לפני ואחרי, בכל ספק | קיים. נבדק רק עם הספק המדומה | [#8](https://github.com/edenfc10/Fit-For-You/issues/8), [#21](https://github.com/edenfc10/Fit-For-You/issues/21) |
 | <a id="f-05"></a>F-05 | שיחות ולוקים נשמרים | P0 | רענון מחזיר את השיחה. לוק שמור נשאר גם אחרי מחיקתה | קיים, נבדק | |
 | <a id="f-06"></a>F-06 | לכל פריט יש חיפוש בחנות חיצונית | P1 | הקישור פותח חיפוש, והמסך לא מבטיח מחיר או מלאי | קיים. איכות התוצאות לא אומתה | |
-| <a id="f-07"></a>F-07 | "להימנע" הוא כלל קשיח | P0 | לוק עם מאפיין אסור שניתן לאמת לא מוצג, לא מ-Gemini ולא מה-fallback. אם אי אפשר להרכיב לוק, המשתמש מקבל הודעה שאומרת מה חסם | **לא מתקיים** | [#1](https://github.com/edenfc10/Fit-For-You/issues/1), [#2](https://github.com/edenfc10/Fit-For-You/issues/2), [#21](https://github.com/edenfc10/Fit-For-You/issues/21) |
+| <a id="f-07"></a>F-07 | "להימנע" הוא כלל קשיח | P0 | לוק עם מאפיין אסור שניתן לאמת לא מוצג, לא מ-Gemini ולא מה-fallback. אם אי אפשר להרכיב לוק, המשתמש מקבל הודעה שאומרת מה חסם | מתקיים בלוק החלופי. **לא נאכף על תשובות Gemini** | [#1](https://github.com/edenfc10/Fit-For-You/issues/1), [#2](https://github.com/edenfc10/Fit-For-You/issues/2), [#21](https://github.com/edenfc10/Fit-For-You/issues/21) |
 | <a id="f-08"></a>F-08 | בקשה חוזרת אחרי תשובה שאבדה לא מוכפלת | P0 | אותו `requestId` פעמיים: שיחה אחת, זוג הודעות אחד וחיוב מכסה אחד | **לא מתקיים** | [#3](https://github.com/edenfc10/Fit-For-You/issues/3), [#4](https://github.com/edenfc10/Fit-For-You/issues/4), [#5](https://github.com/edenfc10/Fit-For-You/issues/5) |
 | <a id="f-09"></a>F-09 | לוק מתוך קטלוג לדוגמה | P1 | כל פריט הוא שורה קיימת מתוך 40, וליד כל מחיר כתוב "מחיר לדוגמה" | מתוכנן | [#19](https://github.com/edenfc10/Fit-For-You/issues/19), [#20](https://github.com/edenfc10/Fit-For-You/issues/20) |
 | <a id="f-10"></a>F-10 | תקציב הוא כלל קשיח | P1 | סכום מעל התקציב לא מוצג בשקט. אם אין פתרון, אומרים מה חסר | מתוכנן | [#20](https://github.com/edenfc10/Fit-For-You/issues/20), [#21](https://github.com/edenfc10/Fit-For-You/issues/21) |

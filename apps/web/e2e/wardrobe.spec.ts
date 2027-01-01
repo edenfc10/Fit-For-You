@@ -46,6 +46,29 @@ test("preferences shape the look, and a saved look outlives its conversation", a
   await expect(page.getByText("עוד לא שמרתם לוק")).toBeVisible();
 });
 
+test("what to avoid is never shown, and the page says what is missing", async ({ page }) => {
+  await join(page);
+  await page.goto("/settings");
+  await page.getByLabel("נשים").check();
+  await page.getByLabel("ממה להימנע").fill("עקבים, מוקסינים");
+  await page.getByRole("button", { name: "שמירת ההעדפות" }).click();
+  await expect(page.getByText("ההעדפות נשמרו")).toBeVisible();
+
+  await page.goto("/chat");
+  await ask(page, "חתונה בקיץ");
+  const missing = page.getByRole("paragraph").filter({ hasText: "לא נשארו נעליים" });
+  await expect(missing).toBeVisible();
+  await expect(page.getByText("ביקשתם להימנע מ: עקבים, מוקסינים.")).toBeVisible();
+  await expect(pieces(page)).toHaveCount(0);
+  await expect(page).toHaveURL(CONVERSATION);
+  await page.reload();
+  await expect(page.getByText("ביקשתם להימנע מ: עקבים, מוקסינים.")).toBeVisible();
+
+  await ask(page, "סוף שבוע קר, בלי מעיל");
+  await expect(pieces(page).first()).toBeVisible();
+  expect((await pieces(page).allInnerTexts()).join()).not.toContain("מעיל");
+});
+
 test("no page scrolls sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const fits = async (path: string) => {

@@ -1,11 +1,12 @@
 import {
+  MAX_REASONS,
   SLOT_LABELS,
   SLOTS,
-  type Garment,
   type Look,
   type Piece,
   type StylistReply,
 } from "@/lib/look/schema";
+import { bansOf, reasons } from "./avoid";
 import { previousLook, type Turn } from "./turn";
 import { WARDROBE, type Occasion, type Option, type Weather } from "./wardrobe";
 
@@ -23,22 +24,6 @@ const OCCASION: [Occasion, RegExp][] = [
   ["work", words("עבודה|ראיון|משרד|פגישה|מקצועי|מקצועית|כנס")],
   ["everyday", words("יומיומי|יומיומית|יומיום|נוח|נוחה|סופשבוע|סוף שבוע|טיול|קפה|לימודים|חברים")],
 ];
-const STEMS: Partial<Record<Garment, string>> = {
-  heels: "עקב",
-  dress: "שמל",
-  skirt: "חצאי",
-  shorts: "קצר",
-  jeans: "ג'ינס",
-  sandals: "סנדל",
-  sneakers: "סניקרס",
-  loafers: "מוקסינ",
-  boots: "מגפ",
-  knit: "סריג",
-  blazer: "בלייזר",
-  hat: "כובע",
-  sunglasses: "משקפ",
-};
-
 const TITLES: Record<Occasion, string> = {
   evening: "חגיגי, בלי להתאמץ",
   work: "מסודר, ונוח עד סוף היום",
@@ -49,6 +34,7 @@ const RATIONALES: Record<Weather, string> = {
   mild: "שכבה דקה שאפשר להוריד מתאימה גם לצהריים וגם לערב.",
   cold: "המעיל עושה את העבודה בחוץ, ומה שמתחתיו מספיק בפנים.",
 };
+const NO_OUTER_LAYER = "לא הוספנו שכבה עליונה, כי ביקשתם בלי. כדאי לבדוק את התחזית לפני שיוצאים.";
 const TIPS: Record<Occasion, string> = {
   evening: "כדאי ללבוש את הנעליים שעה בבית לפני האירוע.",
   work: "ללבוש את הכול פעם אחת בישיבה. שם מגלים מה לוחץ.",
@@ -65,6 +51,7 @@ export const readsAsRequest = (message: string) =>
 /**
  * A complete look from the fixed wardrobe, by keywords. Used when the model cannot answer.
  * The latest message that mentions the weather or the occasion decides it.
+ * What the customer ruled out is never shown: when that leaves no complete look, it says so.
  */
 export function fallbackReply(turn: Turn): StylistReply {
   const said = [
@@ -79,48 +66,58 @@ export function fallbackReply(turn: Turn): StylistReply {
   const previous = previousLook(turn);
 
   const { fit } = turn.preferences;
-  const without = said.flatMap((text) => text.match(/(?:בלי|ללא)\s+\S+/gu) ?? []);
-  const avoid = [turn.preferences.avoid, ...without].join(" ").replaceAll("׳", "'");
-  const isAvoided = (option: Option) => {
-    const stem = STEMS[option.garment];
-    return Boolean(stem && avoid.includes(stem)) || avoid.includes(option.colorName);
-  };
+  const bans = bansOf(turn, said);
+  const isBanned = (piece: Piece) => bans.some(({ covers }) => covers(piece));
 
-  function pick(slot: Piece["slot"], worn?: Piece): Piece | null {
-    const suitable = WARDROBE[slot].filter(
+  const suitable = (slot: Piece["slot"]) =>
+    WARDROBE[slot].filter(
       (option) =>
         option.weather.includes(weather) &&
         option.occasions.includes(occasion) &&
         (!option.womenOnly || fit === "women"),
     );
-    const allowed = suitable.filter((option) => !isAvoided(option));
+  function pick(slot: Piece["slot"], worn?: Piece): Piece | null {
+    const allowed = suitable(slot).filter((option) => !isBanned(option));
     const isWorn = (option: Option) =>
       option.garment === worn?.garment && option.colorHex === worn.colorHex;
-    const options = allowed.length ? allowed : slot === "onepiece" ? [] : suitable;
-    const option = options.find((item) => !isWorn(item)) ?? options[0];
+    const option = allowed.find((item) => !isWorn(item)) ?? allowed[0];
     return option ? toPiece(option, fit) : null;
   }
+  const impossible = (slot: Piece["slot"]): StylistReply => ({
+    type: "impossible",
+    slot,
+    because: reasons(bans, suitable(slot)).slice(0, MAX_REASONS),
+  });
 
   const swapped = SLOTS.find((slot) => turn.message.includes(`להחליף את ${SLOT_LABELS[slot]}`));
-  if (previous && swapped) {
-    const pieces = previous.pieces.map((worn) =>
-      worn.slot === swapped ? (pick(swapped, worn) ?? worn) : worn,
-    );
-    return { type: "look", look: { ...previous, pieces } };
+  const worn = previous?.pieces.find((piece) => piece.slot === swapped);
+  // If another piece was ruled out since, or no dress is left, one swap is not enough.
+  if (previous && swapped && worn && !previous.pieces.some((p) => p !== worn && isBanned(p))) {
+    const next = pick(swapped, worn);
+    const isNew = next && (next.garment !== worn.garment || next.colorHex !== worn.colorHex);
+    if (isNew) {
+      const pieces = previous.pieces.map((piece) => (piece === worn ? next : piece));
+      return { type: "look", look: { ...previous, pieces } };
+    }
+    if (swapped !== "onepiece") return impossible(swapped);
   }
 
   const wornIn = (slot: Piece["slot"]) => previous?.pieces.find((piece) => piece.slot === slot);
   const dress = pick("onepiece", wornIn("onepiece"));
+  const required: Piece["slot"][] = dress ? ["shoes"] : ["top", "bottom", "shoes"];
+  const missing = required.find((slot) => !pick(slot));
+  if (missing) return impossible(missing);
+
   const slots: Piece["slot"][] = [
     ...(weather === "warm" || dress ? [] : (["outer"] as const)),
-    ...(dress ? [] : (["top", "bottom"] as const)),
-    "shoes",
+    ...required,
     "accessory",
   ];
   const pieces = slots.map((slot) => pick(slot, wornIn(slot))).filter((piece) => piece !== null);
+  const wantsLayer = slots.includes("outer") && !pieces.some(({ slot }) => slot === "outer");
   const look: Look = {
     title: TITLES[occasion],
-    rationale: RATIONALES[weather],
+    rationale: wantsLayer ? NO_OUTER_LAYER : RATIONALES[weather],
     tip: TIPS[occasion],
     pieces: dress ? [dress, ...pieces] : pieces,
   };

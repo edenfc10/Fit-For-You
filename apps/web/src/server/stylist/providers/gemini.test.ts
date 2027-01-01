@@ -72,6 +72,8 @@ describe("Gemini provider", () => {
     const documented = ["type", "properties", "items", "required", "enum", "anyOf"];
     documented.push("minItems", "maxItems", "additionalProperties");
     expect([...keywords(schema)].filter((keyword) => !documented.includes(keyword))).toEqual([]);
+    // Only our own code may decide that a request cannot be met.
+    expect(JSON.stringify(schema)).not.toContain("impossible");
   });
 
   it("returns something invalid, not an error, when the text is not JSON", async () => {
