@@ -6,12 +6,10 @@ import { consumeAiQuota } from "@/server/dal/usage";
 import { getUser } from "@/server/dal/user";
 import { stylistProvider } from "@/server/stylist/providers";
 import { askStylist } from "@/server/stylist/service";
-import type { Turn } from "@/server/stylist/turn";
+import { turnFrom } from "@/server/stylist/turn";
 
 /** Leaves room for the stylist's own 25 second deadline. */
 export const maxDuration = 40;
-
-const RECENT_EXCHANGES = 6;
 
 const refuse = (status: number, error: string) =>
   NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -30,12 +28,7 @@ export async function POST(request: Request) {
   ]);
   if (conversationId && !conversation) return refuse(404, "not_found");
 
-  const turn: Turn = {
-    opening: conversation?.title ?? message,
-    history: (conversation?.exchanges ?? []).slice(-RECENT_EXCHANGES),
-    message,
-    preferences,
-  };
+  const turn = turnFrom(conversation, message, preferences);
   const provider = stylistProvider();
   const quota = provider ? await consumeAiQuota(user.id) : "ok";
   const { reply, unavailable } = await askStylist(turn, quota === "ok" ? provider : null);

@@ -4,6 +4,7 @@ import type { Turn } from "./turn";
 export const turn = (message: string, rest: Partial<Turn> = {}): Turn => ({
   opening: message,
   history: [],
+  earlier: (rest.history ?? []).map(({ request }) => request),
   message,
   preferences: { fit: "any", favoriteColors: "", avoid: "" },
   ...rest,

@@ -22,7 +22,8 @@ ${Object.entries(GARMENTS)
   .join("\n")}
 
 Dress for the real conditions: season, heat, sand, rain, how long they will stand.
-Follow the preferences and never include what they asked to avoid.
+Follow the preferences and never include what they asked to avoid. A newer message that asks for
+something by name wins over an older one and over the saved preference.
 
 Write title, rationale, tip, names, colour names, reasons, questions and quick replies in
 natural, plain Hebrew, addressing the customer in the plural. No emoji, no markdown, no links.

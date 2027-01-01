@@ -1,5 +1,5 @@
-import type { Garment, Piece } from "@/lib/look/schema";
-import type { Turn } from "./turn";
+import { GARMENTS, type Garment, type Piece, type Slot } from "@/lib/look/schema";
+import { requestsOf, type Turn } from "./turn";
 import { WARDROBE, type Material, type Option } from "./wardrobe";
 
 /** One thing the customer ruled out, in their words, and how to recognise it. */
@@ -75,8 +75,10 @@ const OPTIONS = Object.values(WARDROBE).flat();
 
 /** What the wardrobe knows about a piece it once handed out; the stored look has no fabric. */
 const materialOf = (piece: Piece) =>
-  OPTIONS.find((option) => option.name === piece.name && option.colorHex === piece.colorHex)
-    ?.material;
+  piece.garment === "jeans"
+    ? "denim"
+    : OPTIONS.find((option) => option.name === piece.name && option.colorHex === piece.colorHex)
+        ?.material;
 
 const DETAILS: [RegExp, Test][] = [
   ...COLORS.map(([stems, shades]): [RegExp, Test] => {
@@ -151,16 +153,74 @@ function read(text: string, spoken: boolean): Ban[] {
   return bans;
 }
 
-/** Everything ruled out so far: the saved preference, and each "בלי" in the conversation. */
-export function bansOf(turn: Turn, said: string[]): Ban[] {
+/** One piece of every kind in every colour, to compare what two phrases mean. */
+const SHADES =
+  "שחור לבן אפור כחול תכלת ירוק אדום בורדו ורוד סגול כתום אפרסק צהוב חרדל חום קאמל בז' חול שמנת";
+const EVERYTHING: Piece[] = [
+  ...OPTIONS,
+  ...Object.entries(GARMENTS).flatMap(([slot, garments]) =>
+    garments.flatMap((garment) =>
+      SHADES.split(" ").map((colorName) => ({
+        ...OPTIONS[0],
+        slot: slot as Slot,
+        garment,
+        name: "",
+        colorName,
+      })),
+    ),
+  ),
+];
+
+const WITHOUT = /(?<!\p{L})ו?(?:בלי|ללא)(?!\p{L})/u;
+const WITH = /(?<!\p{L})ו?עם\s+/u;
+/** "קשה לי עם עקבים" is not a request for heels. When in doubt the rule stays. */
+const COMPLAINT =
+  /(?<!\p{L})(?:לא|אל|אין|בעיה|קשה|כואב\p{L}*|שונא\p{L}*|נמאס|פחות|מספיק)(?!\p{L})/u;
+
+/** What a message asks for with "עם". Reads up to the first "בלי", which opens a ban. */
+function wishesIn(text: string): Ban[] {
+  return text.split(/[,;.!?\n]+/u).flatMap((clause) => {
+    const [asked] = clause.split(WITHOUT);
+    if (COMPLAINT.test(asked)) return [];
+    return asked
+      .split(WITH)
+      .slice(1)
+      .flatMap((wanted) => read(wanted, true));
+  });
+}
+
+/**
+ * The ban without what the customer asked for since. Only a wish for the banned thing itself
+ * counts: "עם עקבים שחורים" lets black heels back in, and "עם נעליים נוחות" changes nothing.
+ */
+function except(ban: Ban, wishes: Ban[]): Ban {
+  const lifted = wishes.filter((wish) => {
+    const wanted = EVERYTHING.filter(wish.covers);
+    return wanted.length > 0 && wanted.every(ban.covers);
+  });
+  return {
+    said: ban.said,
+    covers: (piece) => ban.covers(piece) && !lifted.some(({ covers }) => covers(piece)),
+  };
+}
+
+/**
+ * Everything ruled out so far: each "בלי" in the conversation, and the saved preference.
+ * A newer "עם" wins over both, for this conversation only.
+ */
+export function bansOf(turn: Turn): Ban[] {
   const plain = (text: string) => text.replaceAll(/[׳’]/g, "'");
-  const spoken = said.flatMap((text) =>
-    [...plain(text).matchAll(/(?<!\p{L})ו?(?:בלי|ללא)\s+([^,;.!?\n]+)/gu)].map((match) => match[1]),
-  );
-  return [
-    ...read(plain(turn.preferences.avoid), false),
-    ...spoken.flatMap((text) => read(text, true)),
-  ];
+  const wishes: Ban[] = [];
+  const bans: Ban[] = [];
+  for (const text of requestsOf(turn).map(plain)) {
+    const spoken = [...text.matchAll(/(?<!\p{L})ו?(?:בלי|ללא)\s+([^,;.!?\n]+)/gu)];
+    for (const [, list] of spoken) {
+      bans.push(...read(list, true).map((ban) => except(ban, wishes)));
+    }
+    wishes.push(...wishesIn(text));
+  }
+  const saved = read(plain(turn.preferences.avoid), false).map((ban) => except(ban, wishes));
+  return [...saved, ...bans];
 }
 
 /** The customer's own words for what rules these options out, each once. */

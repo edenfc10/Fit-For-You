@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BEACH_WEDDING } from "@/lib/look/demo";
 import { askStylist } from "./service";
-import { turn } from "./turn.fixture";
+import { lookOf, turn } from "./turn.fixture";
 
 const good = { type: "look", look: BEACH_WEDDING };
 const noShoes = {
@@ -29,6 +29,42 @@ describe("askStylist", () => {
     expect(unavailable).toBe(true);
     expect(reply.type).toBe("look");
     expect(provider).toHaveBeenCalledTimes(2);
+  });
+  describe("when the model uses something the customer asked to avoid", () => {
+    const request = turn("חתונה בקיץ, בלי מוקסינים", {
+      preferences: { fit: "women", favoriteColors: "", avoid: "" },
+    });
+    const shoes = BEACH_WEDDING.pieces.find(({ slot }) => slot === "shoes")!;
+    const fixed = {
+      type: "look",
+      look: {
+        ...BEACH_WEDDING,
+        pieces: BEACH_WEDDING.pieces.map((piece) =>
+          piece === shoes ? { ...shoes, garment: "sandals", name: "סנדלים" } : piece,
+        ),
+      },
+    };
+
+    it("shows the corrected look, after saying which piece broke which rule", async () => {
+      const provider = vi.fn().mockResolvedValueOnce(good).mockResolvedValueOnce(fixed);
+      expect(await askStylist(request, provider)).toEqual({ reply: fixed, unavailable: false });
+      const { problem } = provider.mock.calls[1][1];
+      expect(problem).toContain(shoes.name);
+      expect(problem).toContain('"מוקסינים"');
+    });
+    it("never shows it, even when the second answer breaks the rule again", async () => {
+      const provider = vi.fn().mockResolvedValue(good);
+      const { reply, unavailable } = await askStylist(request, provider);
+      expect(provider).toHaveBeenCalledTimes(2);
+      expect(unavailable).toBe(true);
+      expect(lookOf(reply).pieces.map(({ garment }) => garment)).not.toContain("loafers");
+      expect(JSON.stringify(log.mock.calls)).not.toContain("מוקסינים");
+    });
+    it("remembers a rule from earlier in the conversation", async () => {
+      const provider = vi.fn().mockResolvedValue(good);
+      const later = turn("יותר אלגנטי", { opening: request.message });
+      expect((await askStylist(later, provider)).unavailable).toBe(true);
+    });
   });
   it("falls back at once when the provider fails, without logging the conversation", async () => {
     const provider = vi.fn().mockRejectedValue(new Error("quota exceeded"));
