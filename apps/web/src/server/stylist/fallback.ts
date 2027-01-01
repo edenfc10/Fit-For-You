@@ -7,7 +7,7 @@ import {
   type StylistReply,
 } from "@/lib/look/schema";
 import { bansOf, reasons } from "./avoid";
-import { previousLook, type Turn } from "./turn";
+import { previousLook, requestsOf, type Turn } from "./turn";
 import { WARDROBE, type Occasion, type Option, type Weather } from "./wardrobe";
 
 /** Whole words only, with the prefixes Hebrew glues on: "בחוף", "לחתונה", "כשקר". */
@@ -54,11 +54,7 @@ export const readsAsRequest = (message: string) =>
  * What the customer ruled out is never shown: when that leaves no complete look, it says so.
  */
 export function fallbackReply(turn: Turn): StylistReply {
-  const said = [
-    turn.message,
-    ...turn.history.map(({ request }) => request).reverse(),
-    turn.opening,
-  ];
+  const said = requestsOf(turn);
   const latest = <T>(rules: [T, RegExp][]) =>
     said.map((text) => find(rules, text)).find((value) => value !== undefined);
   const weather = latest(WEATHER) ?? "mild";
@@ -66,7 +62,7 @@ export function fallbackReply(turn: Turn): StylistReply {
   const previous = previousLook(turn);
 
   const { fit } = turn.preferences;
-  const bans = bansOf(turn, said);
+  const bans = bansOf(turn);
   const isBanned = (piece: Piece) => bans.some(({ covers }) => covers(piece));
 
   const suitable = (slot: Piece["slot"]) =>

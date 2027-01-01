@@ -1,5 +1,5 @@
 import type { Garment, Piece } from "@/lib/look/schema";
-import type { Turn } from "./turn";
+import { requestsOf, type Turn } from "./turn";
 import { WARDROBE, type Material, type Option } from "./wardrobe";
 
 /** One thing the customer ruled out, in their words, and how to recognise it. */
@@ -152,9 +152,9 @@ function read(text: string, spoken: boolean): Ban[] {
 }
 
 /** Everything ruled out so far: the saved preference, and each "בלי" in the conversation. */
-export function bansOf(turn: Turn, said: string[]): Ban[] {
+export function bansOf(turn: Turn): Ban[] {
   const plain = (text: string) => text.replaceAll(/[׳’]/g, "'");
-  const spoken = said.flatMap((text) =>
+  const spoken = requestsOf(turn).flatMap((text) =>
     [...plain(text).matchAll(/(?<!\p{L})ו?(?:בלי|ללא)\s+([^,;.!?\n]+)/gu)].map((match) => match[1]),
   );
   return [

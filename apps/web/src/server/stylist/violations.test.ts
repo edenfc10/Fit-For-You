@@ -47,7 +47,7 @@ const LOOK: Look = {
 };
 
 const avoiding = (avoid: string, message = "חתונה") =>
-  bansOf(turn(message, { preferences: { fit: "women", favoriteColors: "", avoid } }), [message]);
+  bansOf(turn(message, { preferences: { fit: "women", favoriteColors: "", avoid } }));
 /** "piece: rule" for each violation, sorted, because the order does not matter. */
 const found = (bans: ReturnType<typeof bansOf>) =>
   findViolations(LOOK, bans)

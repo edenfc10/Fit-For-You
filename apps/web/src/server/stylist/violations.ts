@@ -9,5 +9,11 @@ export type Violation = { piece: Piece; said: string };
  * An empty list means the look may be shown.
  */
 export function findViolations(look: Look, bans: Ban[]): Violation[] {
-  throw new Error("findViolations is not written yet");
+  const violations: Violation[] = [];
+  for (const piece of look.pieces) {
+    for (const ban of bans) {
+      if (ban.covers(piece)) violations.push({ piece, said: ban.said });
+    }
+  }
+  return violations;
 }
