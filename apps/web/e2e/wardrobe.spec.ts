@@ -67,6 +67,9 @@ test("what to avoid is never shown, and the page says what is missing", async ({
   await ask(page, "סוף שבוע קר, בלי מעיל");
   await expect(pieces(page).first()).toBeVisible();
   expect((await pieces(page).allInnerTexts()).join()).not.toContain("מעיל");
+
+  await ask(page, "בעצם כן, עם מעיל");
+  await expect(pieces(page).filter({ hasText: "מעיל" })).toHaveCount(1);
 });
 
 test("no page scrolls sideways on a phone", async ({ page }) => {
